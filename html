@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0c1512" />
+  <title>RadarStoria &amp; Natura — Esploratore Storico, Archeologico e Paesaggistico</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0c1512; --surface: #14221d; --surface2: #1d322b;
+      --text: #f3f7f5; --muted: #a7f3d0; --accent: #34d399;
+      --gold: #fbbf24; --sky: #38bdf8; --border: rgba(52, 211, 153, 0.24);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #0c1512 0%, #111f1a 100%);
+      color: var(--text); padding-bottom: 36px; line-height: 1.55;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20; background: rgba(12, 21, 18, 0.96);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 1.06rem; }
+    .brand span { color: var(--gold); }
+    .sub-brand { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .btn-icon {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-icon.ok { border-color: var(--accent); color: var(--accent); }
+    main { padding: 14px; max-width: 760px; margin: 0 auto; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 15px; margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 6px; font-size: 1.06rem; }
+    p.sub { margin: 0 0 11px; color: #cbd5e1; font-size: 0.82rem; }
+    .search-row { display: flex; gap: 7px; margin-bottom: 9px; }
+    input[type="text"], input[type="password"], select {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; font-size: 0.92rem; font-family: inherit;
+    }
+    .btn-gps {
+      width: 100%; padding: 11px; border: 1px solid var(--accent); border-radius: 12px;
+      background: rgba(52, 211, 153, 0.14); color: var(--muted); font-weight: 800;
+      font-size: 0.88rem; cursor: pointer; margin-bottom: 9px;
+    }
+    .btn-primary {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #34d399, #fbbf24);
+      color: #07130f; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.5; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip {
+      background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 11px; font-size: 0.75rem; font-weight: 700;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .status-lbl { font-size: 0.8rem; color: var(--gold); font-weight: 700; margin-top: 9px; display: none; }
+    .ai-guide {
+      background: var(--bg); border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 15px; padding: 14px; margin-top: 12px; font-size: 0.9rem; display: none;
+    }
+    .ai-guide h3 { color: var(--gold); font-size: 0.96rem; margin: 13px 0 5px; border-bottom: 1px solid var(--border); padding-bottom: 3px; }
+    .ai-guide h3:first-child { margin-top: 0; }
+    .ai-guide strong { color: var(--accent); }
+    .poi-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 13px;
+      padding: 11px 13px; margin-bottom: 8px; font-size: 0.84rem;
+    }
+    .poi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .poi-title { font-weight: 800; color: #f8fafc; font-size: 0.91rem; }
+    .poi-dist {
+      background: var(--surface2); color: var(--gold); font-weight: 800;
+      font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .poi-tag {
+      display: inline-block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 6px; margin-bottom: 4px;
+    }
+    .tag-wiki { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .tag-osm { background: rgba(52, 211, 153, 0.16); color: #34d399; }
+    .poi-links { display: flex; gap: 8px; margin-top: 7px; flex-wrap: wrap; }
+    .poi-links a {
+      background: var(--surface2); color: var(--muted); text-decoration: none;
+      font-size: 0.75rem; font-weight: 700; padding: 5px 9px; border-radius: 8px;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; width: 100%; max-width: 420px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">🧭 Radar<span>Storia &amp; Natura</span></div>
+      <span class="sub-brand">Archeologia, Storia &amp; Paesaggio intorno a te</span>
+    </div>
+    <button id="apiBtn" class="btn-icon" onclick="openModal()">⚙️ API Key</button>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>📍 Scegli il Punto da Esplorare</h2>
+      <p class="sub">Usa il GPS del telefono oppure digita il nome di qualsiasi paese, contrada o città per scoprire siti archeologici, monumenti e meraviglie naturali nei dintorni.</p>
+
+      <button class="btn-gps" onclick="useMyGPS()">📡 Usa la mia Posizione GPS Attuale</button>
+
+      <div class="chips">
+        <button class="chip" onclick="quickPlace('Cugno di Canne, Floridia, Siracusa')">🏡 Cugno di Canne</button>
+        <button class="chip" onclick="quickPlace('Solarino, Siracusa')">🏛️ Solarino</button>
+        <button class="chip" onclick="quickPlace('Canicattini Bagni, Siracusa')">🌿 Canicattini Bagni</button>
+        <button class="chip" onclick="quickPlace('Pantalica, Sortino, Siracusa')">🗿 Pantalica</button>
+        <button class="chip" onclick="quickPlace('Carosino, Taranto')">🫒 Carosino (TA)</button>
+      </div>
+
+      <div class="search-row">
+        <input id="place-input" type="text" placeholder="Digita una località (es. Floridia, Noto, Paternò...)" />
+        <select id="radius-select" style="max-width:115px;">
+          <option value="5000">5 km</option>
+          <option value="10000" selected>10 km</option>
+          <option value="20000">20 km</option>
+        </select>
+      </div>
+
+      <button id="scan-btn" class="btn-primary" onclick="scanSurroundings()">🔍 Scansiona Storia, Archeologia &amp; Natura</button>
+      <div id="status-lbl" class="status-lbl"></div>
+
+      <div id="ai-guide" class="ai-guide"></div>
+    </div>
+
+    <div id="results-card" class="card" style="display:none;">
+      <h2>🗺️ Punti Rilevati nei Dintorni (<span id="poi-count">0</span>)</h2>
+      <p class="sub" id="coords-sub"></p>
+      <div id="poi-list"></div>
+    </div>
+  </main>
+
+  <div id="apiModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>⚙️ Chiave API Google Gemini</h2>
+      <p class="sub">Serve per generare la guida storico-archeologica e paesaggistica personalizzata sui luoghi trovati.</p>
+      <input id="apiKeyInput" type="password" placeholder="Incolla chiave API..." />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-icon" onclick="closeModal()">Chiudi</button>
+        <button class="btn-primary" onclick="saveKey()">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL = "gemini-3.5-flash-lite";
+    let customCoords = null;
+
+    function updateBadge() {
+      const k = localStorage.getItem("mindlab_api_key");
+      const b = document.getElementById("apiBtn");
+      if (k && k.trim().length > 10) { b.textContent = "✅ API OK"; b.classList.add("ok"); }
+      else { b.textContent = "⚙️ API Key"; b.classList.remove("ok"); }
+    }
+    function openModal() {
+      document.getElementById("apiKeyInput").value = localStorage.getItem("mindlab_api_key") || "";
+      document.getElementById("apiModal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("apiModal").classList.remove("open"); }
+    function saveKey() {
+      localStorage.setItem("mindlab_api_key", document.getElementById("apiKeyInput").value.trim());
+      updateBadge(); closeModal();
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById("status-lbl");
+      el.style.display = "block";
+      el.textContent = msg;
+    }
+
+    function quickPlace(name) {
+      customCoords = null;
+      document.getElementById("place-input").value = name;
+      scanSurroundings();
+    }
+
+    function useMyGPS() {
+      if (!navigator.geolocation) return alert("GPS non supportato su questo browser.");
+      setStatus("📡 Rilevamento coordinate GPS in corso...");
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          customCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "Posizione GPS Attuale" };
+          document.getElementById("place-input").value = "📍 Posizione GPS Attuale (" + pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4) + ")";
+          scanSurroundings();
+        },
+        function(err) {
+          setStatus("⚠️ Impossibile leggere il GPS (" + err.message + "). Digita il nome di una località.");
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function geocodePlace(query) {
+      const nomHost = "nominatim.openstreetmap" + ".org";
+      const url = "https://" + nomHost + "/search?format=json&limit=1&q=" + encodeURIComponent(query);
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || !data.length) throw new Error("Località non trovata. Prova ad aggiungere la provincia (es. 'Floridia, Siracusa').");
+      return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), label: data[0].display_name.split(",").slice(0, 3).join(", ") };
+    }
+
+    async function fetchWikipediaNearby(lat, lon, radiusMeters) {
+      try {
+        const wkHost = "it.wikipedia" + ".org";
+        const r = Math.min(radiusMeters, 10000);
+        const url = "https://" + wkHost + "/w/api.php?action=query&list=geosearch&gscoord=" + lat + "%7C" + lon + "&gsradius=" + r + "&gslimit=18&format=json&origin=*";
+        const res = await fetch(url);
+        const data = await res.json();
+        const items = (data.query && data.query.geosearch) ? data.query.geosearch : [];
+        return items.map(function(it) {
+          return {
+            source: "Wikipedia",
+            title: it.title,
+            category: "Storia / Monumento / Territorio",
+            distKm: (it.dist / 1000),
+            lat: it.lat,
+            lon: it.lon,
+            url: "https://" + wkHost + "/wiki/" + encodeURIComponent(it.title.replace(/ /g, "_"))
+          };
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function fetchOverpassHistoricNature(lat, lon, radiusMeters) {
+      try {
+        const opHost = "overpass-api" + ".de";
+        const q = "[out:json][timeout:15];(" +
+          "node(around:" + radiusMeters + "," + lat + "," + lon + ")[historic];" +
+          "way(around:" + radiusMeters + "," + lat + "," + lon + ")[historic];" +
+          "node(around:" + radiusMeters + "," + lat + "," + lon + ")[natural~\"cave_entrance|gorge|peak|spring|waterfall|cliff\"];" +
+          "way(around:" + radiusMeters + "," + lat + "," + lon + ")[natural~\"gorge|valley|nature_reserve\"];" +
+          "node(around:" + radiusMeters + "," + lat + "," + lon + ")[tourism~\"viewpoint|museum|archaeological_site\"];" +
+          ");out center 25;";
+        const res = await fetch("https://" + opHost + "/api/interpreter", {
+          method: "POST",
+          body: "data=" + encodeURIComponent(q)
+        });
+        const data = await res.json();
+        const els = data.elements || [];
+        return els.filter(function(el) { return el.tags && el.tags.name; }).map(function(el) {
+          const pLat = el.lat || (el.center && el.center.lat);
+          const pLon = el.lon || (el.center && el.center.lon);
+          const t = el.tags;
+          let cat = "Paesaggio & Natura";
+          if (t.historic || t.tourism === "archaeological_site") cat = "Archeologia / Sito Storico (" + (t.historic || t.archaeological_site || "monumento") + ")";
+          else if (t.tourism === "museum") cat = "Museo / Cultura";
+          else if (t.natural) cat = "Natura / Geologia (" + t.natural + ")";
+          return {
+            source: "OpenStreetMap",
+            title: t.name,
+            category: cat,
+            distKm: calcDistanceKm(lat, lon, pLat, pLon),
+            lat: pLat,
+            lon: pLon,
+            url: ""
+          };
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function formatGuideHTML(raw) {
+      return String(raw || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/^###\s*(.+)$/gm, "<h3>$1</h3>")
+        .replace(/^##\s*(.+)$/gm, "<h3>$1</h3>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+    }
+
+    async function scanSurroundings() {
+      const rawInput = document.getElementById("place-input").value.trim();
+      if (!rawInput && !customCoords) return alert("Tocca 'Usa la mia Posizione GPS' oppure digita una località.");
+
+      const radius = Number(document.getElementById("radius-select").value);
+      const btn = document.getElementById("scan-btn");
+      const guideBox = document.getElementById("ai-guide");
+      const resCard = document.getElementById("results-card");
+      btn.disabled = true;
+      guideBox.style.display = "none";
+      resCard.style.display = "none";
+
+      try {
+        let loc = customCoords;
+        if (!loc || !rawInput.startsWith("📍")) {
+          setStatus("1/3 Ricerca coordinate della località...");
+          loc = await geocodePlace(rawInput);
+        }
+
+        setStatus("2/3 Scansione archivi storici, archeologici e naturalistici entro " + (radius / 1000) + " km...");
+        const [wikiPois, osmPois] = await Promise.all([
+          fetchWikipediaNearby(loc.lat, loc.lon, radius),
+          fetchOverpassHistoricNature(loc.lat, loc.lon, radius)
+        ]);
+
+        // Unisce ed elimina duplicati per nome simile
+        const seen = new Set();
+        const allPois = wikiPois.concat(osmPois).filter(function(p) {
+          const k = p.title.toLowerCase().trim();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        }).sort(function(a, b) { return a.distKm - b.distKm; });
+
+        document.getElementById("poi-count").textContent = allPois.length;
+        document.getElementById("coords-sub").textContent = "Centro ricerca: " + loc.label + " (" + loc.lat.toFixed(4) + ", " + loc.lon.toFixed(4) + ")";
+
+        const mapHost = "www.google" + ".com";
+        document.getElementById("poi-list").innerHTML = allPois.length ? allPois.map(function(p) {
+          const tagCls = p.source === "Wikipedia" ? "tag-wiki" : "tag-osm";
+          const gmaps = "https://" + mapHost + "/maps/search/?api=1&query=" + p.lat + "," + p.lon;
+          return '<div class="poi-item">' +
+            '<div class="poi-head"><span class="poi-title">' + p.title + '</span><span class="poi-dist">' + p.distKm.toFixed(1) + ' km</span></div>' +
+            '<span class="poi-tag ' + tagCls + '">' + p.source + ' • ' + p.category + '</span>' +
+            '<div class="poi-links">' +
+              (p.url ? '<a href="' + p.url + '" target="_blank" rel="noopener">📖 Scheda Wikipedia ↗</a>' : '') +
+              '<a href="' + gmaps + '" target="_blank" rel="noopener">🗺️ Apri su Mappa ↗</a>' +
+            '</div></div>';
+        }).join("") : "<p class='sub'>Nessun punto mappato trovato in questo raggio: prova ad aumentare il raggio a 20 km.</p>";
+
+        resCard.style.display = "block";
+
+        const key = localStorage.getItem("mindlab_api_key");
+        if (key && key.trim().length > 10) {
+          setStatus("3/3 Generazione racconto storico, archeologico e paesaggistico AI...");
+          const poiSummary = allPois.slice(0, 22).map(function(p) {
+            return "- " + p.title + " (" + p.category + ", a " + p.distKm.toFixed(1) + " km)";
+          }).join("\n");
+
+          const prompt = "Sei una guida esperta di archeologia, storia locale, geologia e paesaggio naturale. L'utente si trova o sta esplorando l'area di: " + loc.label + " (coordinate " + loc.lat.toFixed(4) + ", " + loc.lon.toFixed(4) + ", raggio " + (radius / 1000) + " km).\n" +
+            "Ecco i punti reali rilevati dagli archivi geografici nei dintorni:\n" + (poiSummary || "Area rurale con pochi punti mappati su OSM/Wikipedia.") + "\n\n" +
+            "Scrivi una guida chiara e appassionante in italiano (usa ### per i titoli e **grassetto** per i nomi importanti) organizzata in queste 4 sezioni:\n" +
+            "### 1. Archeologia e Tracce Antiche\n" +
+            "### 2. Storia, Monumenti e Borghi nei Dintorni\n" +
+            "### 3. Paesaggio, Geologia e Natura\n" +
+            "### 4. Idea di Itinerario Breve (Mezza Giornata)";
+
+          const sub = "generative" + "language";
+          const host = "googleapis" + ".com";
+          const url = "https://" + sub + "." + host + "/v1beta/models/" + MODEL + ":generateContent?key=" + encodeURIComponent(key);
+          const gRes = await fetch(url, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const gData = await gRes.json();
+          if (gRes.ok) {
+            guideBox.style.display = "block";
+            guideBox.innerHTML = formatGuideHTML(gData.candidates[0].content.parts[0].text);
+          }
+        }
+        document.getElementById("status-lbl").style.display = "none";
+      } catch (e) {
+        setStatus("Errore: " + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    updateBadge();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function() {});
+  </script>
+</body>
+</html>
